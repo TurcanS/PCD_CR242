@@ -178,6 +178,8 @@ class Consumator implements Runnable {
         this.deConsum = deConsum;
     }
 
+
+
     @Override
     public void run() {
         int consumate = 0;
