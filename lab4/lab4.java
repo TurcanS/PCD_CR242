@@ -4,7 +4,6 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class lab4 {
     private static JTextArea textArea;
-
     public static void log(String msg) {
         SwingUtilities.invokeLater(() -> {
             if (textArea != null) {
@@ -19,10 +18,8 @@ public class lab4 {
             JFrame frame = new JFrame("Lab 4 - Producator / Consumator");
             frame.setSize(900, 650);
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
             textArea = new JTextArea();
             textArea.setEditable(false);
-
             frame.setContentPane(new JScrollPane(textArea));
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
