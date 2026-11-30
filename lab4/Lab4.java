@@ -1,12 +1,31 @@
+import java.io.*;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
+import javax.swing.*;
+
 // Producatori - 4 
 // Consumatori - 3 
 // Obiecte per consumator - 3
 // Depozitul - 10 
 
 public class Lab4 {
+
   public static void main(String[] args) {
+    
+    JTextArea area = new JTextArea();
+    area.setEditable(false);
+    JFrame frame = new JFrame("Lab4");
+    frame.add(new JScrollPane(area));
+    frame.setSize(700, 400);
+    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    frame.setVisible(true);
+
+    System.setOut(new PrintStream(new OutputStream() {
+      public void write(int b) {
+        area.append(String.valueOf((char) b));
+      }
+    }, true));
+
     Depozit depozit = new Depozit();
     Producator p1 = new Producator(depozit);
     Producator p2 = new Producator(depozit);
