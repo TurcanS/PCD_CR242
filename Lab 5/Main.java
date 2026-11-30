@@ -2,8 +2,7 @@ import javax.swing.*;
 import java.awt.Font;
 import java.io.*;
 import java.util.*;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.*;
 
 public class Main {
   public static final int X = 2; // X producători
@@ -33,6 +32,18 @@ public class Main {
 
     Depozit depozit = new Depozit();
 
+    ExecutorService pool = Executors.newFixedThreadPool(Main.Y);
+
+    for (int i = 0; i <= Main.Y; i++) {
+      pool.execute(new Consumator(depozit, "Consumator-" + i));
+    }
+
+    pool.shutdown();
+    try {
+      pool.awaitTermination(1, TimeUnit.MINUTES);
+    } catch (InterruptedException e) {
+      pool.shutdownNow();
+    }
     System.out.print("PROGRAMUL SA FINALIZAT");
   }
 }
@@ -40,7 +51,9 @@ public class Main {
 class Depozit {
   BlockingQueue<Integer> queue = new LinkedBlockingQueue<>(Main.D);
 
-
+  public int get() throws InterruptedException {
+    return queue.take();
+  }
 }
 
 class Producator implements Runnable {
@@ -56,16 +69,28 @@ class Producator implements Runnable {
   }
 }
 
-class Consumator implements Runnable  {
+class Consumator implements Runnable {
   Depozit dep;
+  String name;
   int val = 0;
 
   public Consumator(Depozit dep, String name) {
     this.dep = dep;
+    this.name = name;
   }
 
   @Override
   public void run() {
-
+    try {
+      while (val < Main.Z) {
+        int obj = dep.get();
+        val++;
+        System.out.println(name + " a consumat obiectul " + obj
+            + " (" + val + "/" + Main.Z + ")");
+      }
+      System.out.println(name + " este îndestulat");
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
   }
 }
