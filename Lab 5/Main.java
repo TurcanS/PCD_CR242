@@ -14,8 +14,8 @@ public class Main {
   public static void main(String[] args) {
     JTextArea area = new JTextArea();
     area.setEditable(false);
-    area.setFont(new Font("Hack Nerd Font Mono", Font.PLAIN, 16));
-    JFrame frame = new JFrame("LAB 4 GRUP 1");
+    area.setFont(new Font("Hack Nerd Font Mono", Font.PLAIN, 14));
+    JFrame frame = new JFrame("LAB 5 GRUP 1");
     frame.add(new JScrollPane(area));
     frame.setSize(600, 1030);
     frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -32,10 +32,14 @@ public class Main {
 
     Depozit depozit = new Depozit();
 
-    ExecutorService pool = Executors.newFixedThreadPool(Main.Y);
+    ExecutorService pool = Executors.newFixedThreadPool((Main.Y + Main.X));
 
-    for (int i = 0; i <= Main.Y; i++) {
+    for (int i = 0; i < Main.Y; i++) {
       pool.execute(new Consumator(depozit, "Consumator-" + i));
+    }
+
+    for (int i = 0; i < Main.X; i++) {
+      pool.execute(new Producator(depozit, "Producator-" + i));
     }
 
     pool.shutdown();
@@ -51,6 +55,11 @@ public class Main {
 class Depozit {
   BlockingQueue<Integer> queue = new LinkedBlockingQueue<>(Main.D);
 
+  public void put(int val1, int val2) throws InterruptedException {
+        queue.put(val1);
+        queue.put(val2);
+  }
+
   public int get() throws InterruptedException {
     return queue.take();
   }
@@ -58,14 +67,31 @@ class Depozit {
 
 class Producator implements Runnable {
   Depozit dep;
+  String name;
+  int maxProdus = 17; //(Main.Y * Main.Z);
+  int produse = 0;
+  int valoare1 = 0;
+  int valoare2 = 0;
 
   public Producator(Depozit dep, String name) {
     this.dep = dep;
+    this.name = name;
   }
 
   @Override
   public void run() {
-
+    while (produse <= maxProdus) {
+      valoare1 = ThreadLocalRandom.current().nextInt(50, 499) * 2;
+      valoare2 = ThreadLocalRandom.current().nextInt(50, 499) * 2;
+    try {
+      dep.put(valoare1, valoare2);
+      produse += 2;
+      System.out.println("+ " + name + " a produs " + valoare1 + " si " + valoare2);
+    } catch (InterruptedException e) {
+      return;
+      }
+    }
+    System.out.println("| " + name + " a terminat producerea");
   }
 }
 
@@ -88,7 +114,7 @@ class Consumator implements Runnable {
         System.out.println(name + " a consumat obiectul " + obj
             + " (" + val + "/" + Main.Z + ")");
       }
-      System.out.println(name + " este îndestulat");
+      System.out.println(name + " este indestulat");
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
     }
