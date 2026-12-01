@@ -53,7 +53,7 @@ public class Main {
 }
 
 class Depozit {
-  BlockingQueue<Integer> queue = new LinkedBlockingQueue<>(Main.D);
+  BlockingQueue<Integer> queue = new ArrayBlockingQueue<>(Main.D);
 
   public void put(int val1, int val2) throws InterruptedException {
         queue.put(val1);
@@ -83,12 +83,12 @@ class Producator implements Runnable {
     while (produse <= maxProdus) {
       valoare1 = ThreadLocalRandom.current().nextInt(50, 499) * 2;
       valoare2 = ThreadLocalRandom.current().nextInt(50, 499) * 2;
-    try {
-      dep.put(valoare1, valoare2);
-      produse += 2;
-      System.out.println("+ " + name + " a produs " + valoare1 + " si " + valoare2);
-    } catch (InterruptedException e) {
-      return;
+      try {
+        dep.put(valoare1, valoare2);
+        produse += 2;
+        System.out.println("+ " + name + " a produs " + valoare1 + " si " + valoare2);
+      } catch (InterruptedException e) {
+        return;
       }
     }
     System.out.println("| " + name + " a terminat producerea");
