@@ -60,7 +60,6 @@ public class lab5 {
         }
     }
 
-    // pauza fara sleep: asteptare cu timeout pe un semafor care nu primeste niciodata permise
     public static void pauza(int maxMs) throws InterruptedException {
         int ms = ThreadLocalRandom.current().nextInt(maxMs);
         new Semaphore(0).tryAcquire(ms, TimeUnit.MILLISECONDS);
@@ -82,7 +81,6 @@ class Depozit {
         this.total = total;
     }
 
-    // rezerva dreptul de a produce un obiect; false daca s-a atins totalul
     public boolean rezerva() {
         lock.lock();
         try {
@@ -99,7 +97,6 @@ class Depozit {
             lab5.log(">>> Depozitul este PLIN. Producatorul " + idProducator + " asteapta...\n");
             empty.acquire();
         }
-        // operatia si mesajul sunt atomice: nimeni nu se poate intercala intre ele
         logLock.lock();
         try {
             buffer.add(valoare);
@@ -108,12 +105,12 @@ class Depozit {
         } finally {
             logLock.unlock();
         }
-        full.release(); // consumatorii sunt anuntati abia DUPA ce s-a afisat mesajul
+        full.release();
     }
 
     public int consuma(int idConsumator, int consumatLocal, int deConsum) throws InterruptedException {
         if (!full.tryAcquire()) {
-            lab5.log("<<< Depozitul este GOL. Consumatorul " + idConsumator + " asteapta...\n");
+            lab5.log("Depozitul este GOL. Consumatorul " + idConsumator + " asteapta...\n");
             full.acquire();
         }
         int valoare;
@@ -126,10 +123,9 @@ class Depozit {
         } finally {
             logLock.unlock();
         }
-        empty.release(); // producatorii sunt anuntati abia DUPA mesaj
+        empty.release();
         return valoare;
     }
-
     public int size() { return buffer.size(); }
 }
 
@@ -177,8 +173,6 @@ class Consumator implements Runnable {
         this.id = id;
         this.deConsum = deConsum;
     }
-
-
 
     @Override
     public void run() {
