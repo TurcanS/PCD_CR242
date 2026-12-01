@@ -25,9 +25,9 @@ import javax.swing.SwingUtilities;
  * Lucrarea de laborator nr. 5 (PCD) - Pool-uri de fire de execuție în Java. Problema producător-consumator.
  * Varianta 4: X = 3 producători, Y = 2 consumatori, Z = 12 obiecte, D = 11, obiecte: consoane, F = 2.
  *
- * Varianta lui Sprînceană Marius: depozitul este o colecție simplă (ArrayDeque), iar producătorii și
- * consumatorii se sincronizează cu un lacăt ReentrantLock și două condiții (Condition) din
- * java.util.concurrent.locks - fără synchronized / wait() / notify() și fără coadă blocantă.
+ * Echipa 4: Cornos Ilie (producătorii) și Spranceana Marius (consumatorii).
+ * Depozitul este o colecție simplă (LinkedList), iar producătorii și consumatorii se sincronizează cu semafoare (java.util.concurrent.Semaphore) - fără
+ * synchronized / wait() / notify() și fără coadă blocantă.
  */
 public class Main {
 
@@ -108,7 +108,7 @@ public class Main {
 
     private static void creeazaFereastra() {
         JLabel varianta = new JLabel("Varianta 4:  X = " + X + " producători,  Y = " + Y + " consumatori,  Z = " + Z
-                + " obiecte,  D = " + D + ",  consoane,  F = " + F + ",  pool fix de " + (X + Y) + " fire,  ArrayDeque + ReentrantLock");
+                + " obiecte,  D = " + D + ",  consoane,  F = " + F + ",  pool fix de " + (X + Y) + " fire,  LinkedList + Semaphore");
         varianta.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
         varianta.setBorder(BorderFactory.createEmptyBorder(8, 8, 4, 8));
         varianta.setAlignmentX(0);
@@ -147,10 +147,10 @@ public class Main {
         JScrollPane derulare = new JScrollPane(zonaJurnal);
         derulare.setBorder(BorderFactory.createTitledBorder("Jurnalul operațiilor"));
 
-        JLabel studenti = new JLabel("Grupa CR-242: Sprînceană Marius - sincronizarea producătorilor și consumatorilor cu ReentrantLock și Condition");
+        JLabel studenti = new JLabel("Grupa CR-242, echipa 4: Cornos Ilie (producătorii) și Spranceana Marius (consumatorii)");
         studenti.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        JFrame fereastra = new JFrame("PCD - Lucrarea de laborator nr. 5 - Varianta 4 - Sprînceană Marius");
+        JFrame fereastra = new JFrame("PCD - Lucrarea de laborator nr. 5 - Varianta 4");
         fereastra.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         fereastra.setLayout(new BorderLayout(6, 6));
         fereastra.add(sus, BorderLayout.NORTH);

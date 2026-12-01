@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 /**
- * Sarcina producătorului, executată de un fir din pool:
+ * Sarcina producătorului (Cornos Ilie), executată de un fir din pool:
  * produce de fiecare dată câte F = 2 consoane aleatoare, cât timp mai sunt loturi de produs.
  * Contorul comun de loturi este un AtomicInteger (clasă de sincronizare), nu o variabilă cu synchronized.
  */

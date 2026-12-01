@@ -18,6 +18,11 @@ import java.util.function.Consumer;
  *                         consumatorul ia câte 1 permis, producătorul eliberează 2;
  *  - mutex              - semafor binar (1 permis): doar un fir modifică lista la un moment dat.
  *
+ * Împărțirea lucrului în echipă:
+ *  - pune(...) - sincronizarea producătorilor (Cornos Ilie):     semaforul locuriLibere
+ *  - ia(...)   - sincronizarea consumatorilor (Spranceana Marius): semaforul obiecteDisponibile
+ *  - mutex     - comun, protejează lista în ambele metode
+ *
  * Semafoarele sunt create „echitabile” (fair = true): firele care așteaptă primesc permisele
  * în ordinea sosirii, deci niciun producător sau consumator nu rămâne blocat la nesfârșit.
  */
@@ -46,7 +51,7 @@ final class Depozit {
         this.stare = stare;
     }
 
-    // ===================== Sincronizarea producătorului =====================
+    // ===================== Sincronizarea producătorilor (Cornos Ilie) =====================
 
     /** Producătorul pune deodată F = 2 obiecte; dacă nu sunt 2 locuri libere, firul așteaptă. */
     void pune(String producator, char a, char b) throws InterruptedException {
@@ -70,7 +75,7 @@ final class Depozit {
         obiecteDisponibile.release(2); // anunță consumatorii: au apărut 2 obiecte
     }
 
-    // ===================== Sincronizarea consumatorului =====================
+    // ===================== Sincronizarea consumatorilor (Spranceana Marius) =====================
 
     /** Consumatorul ia câte UN obiect; dacă depozitul este gol, firul așteaptă. */
     char ia(String consumator) throws InterruptedException {
