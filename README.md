@@ -28,6 +28,15 @@ Prioritățile din formulă sunt ajustate diferit pentru fiecare student și lim
 | Cornos Ilie | +1 | [Lab2/Cornos_Ilie/src/lab2](Lab2/Cornos_Ilie/src/lab2) |
 | Spranceana Marius | −1 | [Lab2/Spranceana_Marius/src/lab2](Lab2/Spranceana_Marius/src/lab2) |
 
+### Lucrarea nr. 5 — varianta lui Cornos Ilie (varianta 4)
+
+Pool-uri de fire de execuție (`ExecutorService`, `Executors.newFixedThreadPool`) și problema producător–consumator cu `BlockingQueue`.
+X = 3 producători, Y = 2 consumatori, Z = 12 obiecte, D = 11, obiecte: consoane, F = 2.
+
+| Student | Partea | Cod sursă |
+|---|---|---|
+| Cornos Ilie | producătorii (consumatorii — colegul de echipă) | [Lab5/Cornos_Ilie/src/lab5](Lab5/Cornos_Ilie/src/lab5) |
+
 ## Rulare
 
 Este necesar Java 17 sau o versiune mai nouă.
@@ -39,4 +48,5 @@ Este necesar Java 17 sau o versiune mai nouă.
 ./Lab2/Spranceana_Marius/run.sh   # lucrarea nr. 2, varianta lui Spranceana Marius (−1)
 ./Lab3/run.sh   # lucrarea nr. 3
 ./Lab4/run.sh   # lucrarea nr. 4
+./Lab5/Cornos_Ilie/run.sh   # lucrarea nr. 5, varianta lui Cornos Ilie
 ```
