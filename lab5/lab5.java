@@ -32,10 +32,8 @@ public class lab5 {
 
         ExecutorService poolProducatori = Executors.newFixedThreadPool(X);
         ExecutorService poolConsumatori = Executors.newFixedThreadPool(Y);
-
         for (int i = 1; i <= X; i++) poolProducatori.submit(new Producator(depozit, i, F));
         for (int i = 1; i <= Y; i++) poolConsumatori.submit(new Consumator(depozit, i, Z));
-
         poolProducatori.shutdown();
         poolConsumatori.shutdown();
 
