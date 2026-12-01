@@ -24,6 +24,10 @@ import javax.swing.SwingUtilities;
 /**
  * Lucrarea de laborator nr. 5 (PCD) - Pool-uri de fire de execuție în Java. Problema producător-consumator.
  * Varianta 4: X = 3 producători, Y = 2 consumatori, Z = 12 obiecte, D = 11, obiecte: consoane, F = 2.
+ *
+ * Varianta lui Cornos Ilie: depozitul este o colecție simplă (LinkedList), iar producătorii și
+ * consumatorii se sincronizează cu semafoare (java.util.concurrent.Semaphore) - fără
+ * synchronized / wait() / notify() și fără coadă blocantă.
  */
 public class Main {
 
@@ -63,8 +67,7 @@ public class Main {
         if (!pool.awaitTermination(60, TimeUnit.SECONDS)) {
             pool.shutdownNow();
         }
-        scrie("RAPORT FINAL: total produse: " + depozit.produse() + ", total consumate: " + depozit.consumate()
-                + ", timp: " + (System.currentTimeMillis() - start) + " ms");
+        scrie("RAPORT FINAL: " + depozit.rezumat() + ", timp: " + (System.currentTimeMillis() - start) + " ms");
     }
 
     /** Adaugă în jurnal mesajul, precedat de numele firului din pool care l-a produs. */
@@ -105,7 +108,7 @@ public class Main {
 
     private static void creeazaFereastra() {
         JLabel varianta = new JLabel("Varianta 4:  X = " + X + " producători,  Y = " + Y + " consumatori,  Z = " + Z
-                + " obiecte,  D = " + D + ",  obiecte: consoane,  F = " + F + ",  pool fix de " + (X + Y) + " fire");
+                + " obiecte,  D = " + D + ",  consoane,  F = " + F + ",  pool fix de " + (X + Y) + " fire,  LinkedList + Semaphore");
         varianta.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
         varianta.setBorder(BorderFactory.createEmptyBorder(8, 8, 4, 8));
         varianta.setAlignmentX(0);
@@ -144,7 +147,7 @@ public class Main {
         JScrollPane derulare = new JScrollPane(zonaJurnal);
         derulare.setBorder(BorderFactory.createTitledBorder("Jurnalul operațiilor"));
 
-        JLabel studenti = new JLabel("Grupa CR-242: Cornos Ilie (producătorii); consumatorii - colegul de echipă Spranceana Marius");
+        JLabel studenti = new JLabel("Grupa CR-242: Cornos Ilie - sincronizarea producătorilor și consumatorilor cu semafoare");
         studenti.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
         JFrame fereastra = new JFrame("PCD - Lucrarea de laborator nr. 5 - Varianta 4 - Cornos Ilie");

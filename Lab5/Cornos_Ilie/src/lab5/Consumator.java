@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 /**
- * Sarcina consumatorului (Spranceana Marius), executată de un fir din pool:
+ * Sarcina consumatorului, executată de un fir din pool:
  * ia câte un obiect din depozit până când este îndestulat cu Z obiecte.
  */
 class Consumator implements Runnable {

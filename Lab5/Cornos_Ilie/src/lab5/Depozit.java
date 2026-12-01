@@ -1,20 +1,37 @@
 package lab5;
 
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.concurrent.Semaphore;
 import java.util.function.Consumer;
 
 /**
- * Depozitul comun de capacitate D, construit pe o coadă blocantă (ArrayBlockingQueue).
- * Coada asigură singură sincronizarea: put() așteaptă cât depozitul este plin, take() cât este gol.
+ * Depozitul comun de capacitate D.
+ *
+ * Obiectele se păstrează într-o colecție SIMPLĂ (LinkedList), care nu este sincronizată singură
+ * (nu se folosește BlockingQueue). Producătorii și consumatorii se sincronizează prin clase de
+ * sincronizare din java.util.concurrent - trei semafoare - fără synchronized, wait() și notify():
+ *
+ *  - locuriLibere       - câte locuri libere are depozitul (la început D);
+ *                         producătorul ia 2 permise (pune 2 obiecte), consumatorul eliberează câte 1;
+ *  - obiecteDisponibile - câte obiecte se pot lua (la început 0);
+ *                         consumatorul ia câte 1 permis, producătorul eliberează 2;
+ *  - mutex              - semafor binar (1 permis): doar un fir modifică lista la un moment dat.
+ *
+ * Semafoarele sunt create „echitabile” (fair = true): firele care așteaptă primesc permisele
+ * în ordinea sosirii, deci niciun producător sau consumator nu rămâne blocat la nesfârșit.
  */
 final class Depozit {
 
     private final int capacitate;
-    private final BlockingQueue<Character> coada;
-    private final AtomicInteger produse = new AtomicInteger();
-    private final AtomicInteger consumate = new AtomicInteger();
+    private final List<Character> obiecte = new LinkedList<>();
+
+    private final Semaphore locuriLibere;
+    private final Semaphore obiecteDisponibile = new Semaphore(0, true);
+    private final Semaphore mutex = new Semaphore(1, true);
+
+    private int produse, consumate; // se modifică doar când firul deține mutex-ul
+
     private final Consumer<String> jurnal;
     private final Consumer<String> stare;
 
@@ -24,51 +41,78 @@ final class Depozit {
      */
     Depozit(int capacitate, Consumer<String> jurnal, Consumer<String> stare) {
         this.capacitate = capacitate;
-        this.coada = new ArrayBlockingQueue<>(capacitate);
+        this.locuriLibere = new Semaphore(capacitate, true);
         this.jurnal = jurnal;
         this.stare = stare;
     }
 
-    /** Pune un obiect în depozit; dacă depozitul este plin, firul așteaptă. */
-    void pune(String producator, char obiect) throws InterruptedException {
-        // mesajul se scrie înainte de punere, ca în jurnal producerea să apară mereu înaintea consumării
-        jurnal.accept(producator + " a produs: " + obiect + "   | total produse: " + produse.incrementAndGet());
-        if (!coada.offer(obiect)) { // offer() nu blochează: întoarce false când depozitul este plin
-            jurnal.accept("!!! Depozitul este PLIN - " + producator + " așteaptă");
-            coada.put(obiect); // put() blochează firul până când apare un loc liber
+    // ===================== Sincronizarea producătorului =====================
+
+    /** Producătorul pune deodată F = 2 obiecte; dacă nu sunt 2 locuri libere, firul așteaptă. */
+    void pune(String producator, char a, char b) throws InterruptedException {
+        // tryAcquire() nu blochează: întoarce false dacă nu sunt 2 locuri libere
+        if (!locuriLibere.tryAcquire(2)) {
+            jurnal.accept("!!! Depozitul este PLIN - " + producator + " așteaptă 2 locuri libere");
+            locuriLibere.acquire(2); // blochează firul până când consumatorii eliberează 2 locuri
         }
-        stare.accept(sir());
+
+        mutex.acquire(); // intrare în secțiunea critică: acces exclusiv la listă
+        try {
+            obiecte.add(a);
+            obiecte.add(b);
+            produse += 2;
+            jurnal.accept(producator + " a pus: " + a + ", " + b + "   | total produse: " + produse + continut());
+            stare.accept(sir());
+        } finally {
+            mutex.release(); // ieșire din secțiunea critică
+        }
+
+        obiecteDisponibile.release(2); // anunță consumatorii: au apărut 2 obiecte
     }
 
-    /** Ia un obiect din depozit; dacă depozitul este gol, firul așteaptă. */
+    // ===================== Sincronizarea consumatorului =====================
+
+    /** Consumatorul ia câte UN obiect; dacă depozitul este gol, firul așteaptă. */
     char ia(String consumator) throws InterruptedException {
-        Character obiect = coada.poll(); // poll() nu blochează: întoarce null când depozitul este gol
-        if (obiect == null) {
+        if (!obiecteDisponibile.tryAcquire()) {
             jurnal.accept("!!! Depozitul este GOL - " + consumator + " așteaptă");
-            obiect = coada.take(); // take() blochează firul până când apare un obiect
+            obiecteDisponibile.acquire(); // blochează firul până când un producător pune obiecte
         }
-        jurnal.accept(consumator + " a consumat: " + obiect + " | total consumate: " + consumate.incrementAndGet()
-                + continut());
-        stare.accept(sir());
+
+        char obiect;
+        mutex.acquire();
+        try {
+            obiect = obiecte.remove(0);
+            consumate++;
+            jurnal.accept(consumator + " a consumat: " + obiect + " | total consumate: " + consumate + continut());
+            stare.accept(sir());
+        } finally {
+            mutex.release();
+        }
+
+        locuriLibere.release(); // anunță producătorii: s-a eliberat un loc
         return obiect;
     }
 
-    int produse() {
-        return produse.get();
-    }
+    // ===================== Afișare =====================
 
-    int consumate() {
-        return consumate.get();
+    String rezumat() {
+        mutex.acquireUninterruptibly();
+        try {
+            return "total produse: " + produse + ", total consumate: " + consumate
+                    + ", rămase în depozit: " + obiecte.size();
+        } finally {
+            mutex.release();
+        }
     }
 
     private String continut() {
-        String sir = sir();
-        return " | depozit " + sir.length() + "/" + capacitate + ": " + sir;
+        return " | depozit " + obiecte.size() + "/" + capacitate + ": " + sir();
     }
 
     private String sir() {
         StringBuilder sb = new StringBuilder();
-        for (char c : coada) {
+        for (char c : obiecte) {
             sb.append(c);
         }
         return sb.toString();
