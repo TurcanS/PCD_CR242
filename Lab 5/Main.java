@@ -68,7 +68,7 @@ class Depozit {
 class Producator implements Runnable {
   Depozit dep;
   String name;
-  int maxProdus = 17; //(Main.Y * Main.Z);
+  int maxProdus = 17; //((int) ((Main.Y * Main.Z) / 2)) + 1;
   int produse = 0;
   int valoare1 = 0;
   int valoare2 = 0;
